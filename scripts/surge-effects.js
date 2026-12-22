@@ -3,25 +3,29 @@
  * a random spell or a creature. Rows are keyed by their highest number, results of a second roll as "row.result". Mechanics only: the texts
  * come from the table.
  */
-import { MODULE_ID, REPEAT_EFFECT_FLAG } from "./constants.js";
-import { getFeature, isActing } from "./features.js";
+import { MODULE_ID, REPEAT_EFFECT_FLAG, SURGE_EFFECT_FLAG } from "./constants.js";
+import { getFeature } from "./features.js";
 import { castRandomSpell } from "./random-spell.js";
 import { createRepeatData } from "./repeat-surge.js";
-import { getDuration, getEffectKey, getFinalOption, getLowestSpentSlot } from "./surge-logic.js";
+import { getDuration, getEffectKey, getFinalOption, getLowestSpentSlot, usesUp } from "./surge-logic.js";
 import { summonCreature } from "./summons.js";
 
 const monster = (id, size = 1) => ({ uuids: [`Compendium.dnd-monster-manual.actors.Actor.${id}`], size });
 const unicorn = monster("mmUnicorn0000000", 2);
 unicorn.uuids.push("Compendium.dnd5e.actors24.Actor.mmUnicorn0000000"); // The only one in the SRD
 
-const change = (key, value) => ({ key, value, type: "add" });
+const change = (key, value, type = "add") => ({ key, value, type });
 
-/** `lasts`: "minute" | "hour" | "startNext" | "endNext" (turn). Entries with only a name are reminders. */
+/**
+ * `lasts`: "minute" | "hour" | "day" | "startNext" | "endNext" (turn), else until deleted. `nextSpell`: the next spell
+ * with a "save" or "damage" uses it up. Entries without rules are reminders.
+ */
 export const SURGE_EFFECTS = {
   12: { name: "Regeneration", img: "regen", lasts: "minute", heal: 5 },
-  16: { name: "SaveDisadvantage", img: "downgrade", lasts: "minute" },
+  16: { name: "SaveDisadvantage", img: "downgrade", lasts: "minute", nextSpell: "save" },
   24: { name: "BonusActionSpells", img: "lightning", lasts: "minute" },
-  32: { name: "MaximumDamage", img: "explosion", lasts: "minute" },
+  28: { name: "AstralPlane", img: "portal", lasts: "endNext" },
+  32: { name: "MaximumDamage", img: "explosion", lasts: "minute", nextSpell: "damage" },
   36: { name: "Resistance", img: "shield", lasts: "minute", changes: [change("system.traits.dr.value", "ALL")] },
   40: {
     name: "PottedPlant", img: "oak", lasts: "startNext", statuses: ["incapacitated"],
@@ -33,7 +37,10 @@ export const SURGE_EFFECTS = {
   64: { name: "BurningTouch", img: "fire", lasts: "minute" },
   68: { name: "Reincarnation", img: "angel", lasts: "hour" },
   72: { name: "Frightened", img: "terror", lasts: "endNext", statuses: ["frightened"] },
-  84: { name: "Radiance", img: "sun", lasts: "minute" },
+  84: {
+    name: "Radiance", img: "sun", lasts: "minute",
+    changes: [change("token.light.bright", 30, "upgrade")] // A brighter light the token already has stays
+  },
   96: {
     name: "PiercingVulnerability", img: "target", lasts: "minute",
     changes: [change("system.traits.dv.value", "piercing")]
@@ -42,7 +49,14 @@ export const SURGE_EFFECTS = {
   "8.2": { creature: monster("mmFlumph00000000") },
   "8.3": { creature: monster("mmModronMonodron") },
   "8.4": { creature: unicorn },
+  "20.1": { name: "Music", img: "sound", lasts: "minute" },
+  "20.2": { name: "Larger", img: "up", lasts: "minute", changes: [change("system.traits.size", 1)] },
+  "20.3": { name: "Beard", img: "wing" },
+  "20.4": { name: "Shouting", img: "hazard", lasts: "minute" },
+  "20.5": { name: "Butterflies", img: "aura", lasts: "minute" },
   "20.6": { name: "ThirdEye", img: "eye", lasts: "minute", changes: [change("system.skills.prc.roll.mode", 1)] },
+  "20.7": { name: "Bubbles", img: "circle", lasts: "minute" },
+  "20.8": { name: "BlueSkin", img: "frozen", lasts: "day" },
   "60.1": { spell: "phbsplConfusion0" },
   "60.2": { spell: "phbsplFireball00" },
   "60.3": { spell: "phbsplFogCloud00" },
@@ -71,19 +85,43 @@ export async function applySurge(state, actor, messageId) {
   if ( definition.restore === "slot" ) return restoreSlot(actor);
   if ( definition.restore === "points" ) return restorePoints(actor);
 
-  const { name, img, lasts, statuses = [], changes = [], heal } = definition;
+  const { name, img, lasts, statuses = [], changes = [], heal, nextSpell = null } = definition;
+  const key = getEffectKey(state);
   const data = {
     name: game.i18n.localize(`NIKS_WILD_MAGIC.Effect.${name}`),
     img: `icons/svg/${img}.svg`,
     description: state.sub?.html ?? getFinalOption(state).html,
-    duration: getDuration(lasts, isActing(actor)),
+    duration: getDuration(lasts),
     showIcon: CONST.ACTIVE_EFFECT_SHOW_ICON.ALWAYS,
     statuses,
-    system: { changes }
+    system: { changes, magical: true },
+    flags: { [MODULE_ID]: { [SURGE_EFFECT_FLAG]: { key, nextSpell } } }
   };
-  if ( heal ) data.flags = { [MODULE_ID]: { [REPEAT_EFFECT_FLAG]: { kind: "heal", amount: heal, ...createRepeatData(actor) } } };
+  if ( heal ) {
+    data.flags[MODULE_ID][REPEAT_EFFECT_FLAG] = { kind: "heal", amount: heal, ...createRepeatData(actor) };
+  }
+
+  // The same result again starts anew instead of adding up
+  for ( const effect of actor.effects.filter(e => e.getFlag(MODULE_ID, SURGE_EFFECT_FLAG)?.key === key) ) {
+    await effect.delete();
+  }
   const [effect] = await actor.createEmbeddedDocuments("ActiveEffect", [data]);
   return effect ? { effectUuid: effect.uuid } : null;
+}
+
+/**
+ * A spell was cast: results that waited for it end with the current turn, not right away, as the saving throws and the
+ * damage are rolled after the cast.
+ */
+export async function endNextSpellEffects(actor, activity) {
+  for ( const effect of actor.effects.filter(e => e.active) ) {
+    const { nextSpell } = effect.getFlag(MODULE_ID, SURGE_EFFECT_FLAG) ?? {};
+    if ( !usesUp(nextSpell, activity) || (effect.duration.expiry === "turnEnd") ) continue;
+    await effect.update({
+      duration: { value: null, expiry: "turnEnd" },
+      start: ActiveEffect.implementation.getEffectStart() // Whose turn it is now
+    });
+  }
 }
 
 export async function revertSurge(applied, actor) {

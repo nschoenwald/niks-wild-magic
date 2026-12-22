@@ -8,7 +8,7 @@ import {
 import { registerRepeatSurge } from "./repeat-surge.js";
 import { getSetting, migrateSettings, registerSettings } from "./settings.js";
 import { offerUndo, onRenderChatMessage, postSurgeCard, postTidesReminder } from "./surge-card.js";
-import { getDefinition } from "./surge-effects.js";
+import { endNextSpellEffects, getDefinition } from "./surge-effects.js";
 import { registerSummons } from "./summons.js";
 import { getTableUuid } from "./surge-table.js";
 import { grantTidesAdvantage, refundTidesAdvantage, registerTidesAdvantage } from "./tides-advantage.js";
@@ -50,6 +50,7 @@ async function onUseActivity(activity, results) {
   if ( !actor || !item ) return;
   const isSpell = item.type === "spell";
   if ( !isSpell && (item.identifier !== FEATURES.tides) ) return;
+  if ( isSpell ) await endNextSpellEffects(actor, activity);
   const subclass = getWildMagicSubclass(actor);
   if ( !subclass ) return;
 

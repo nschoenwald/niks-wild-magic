@@ -48,9 +48,9 @@ function getResponsibleUser(actor) {
 
 async function handleEffect(effect, actor, now, surge) {
   const repeat = getRepeat(effect);
-  const step = getRepeatStep(repeat, now);
-  if ( step === "end" ) await effect.delete();
-  if ( step !== "roll" ) return;
+  // Never delete the effect at its end: the GM's client marks it as expired at the same moment, together with others,
+  // and that update fails as a whole when one of the effects is gone
+  if ( getRepeatStep(repeat, now) !== "roll" ) return;
 
   // From the first turn in a combat on, that combat's rounds count
   const elapsed = Math.floor((now.worldTime - repeat.startTime) / CONFIG.time.roundTime);
@@ -66,7 +66,7 @@ async function handleEffect(effect, actor, now, surge) {
 export function registerRepeatSurge(surge) {
   Hooks.on("combatTurnChange", async (combat, previous, current) => {
     const actor = combat.combatants.get(current.combatantId)?.actor;
-    const effects = actor?.effects.filter(e => !e.disabled && getRepeat(e)) ?? [];
+    const effects = actor?.effects.filter(e => e.active && getRepeat(e)) ?? [];
     if ( !effects.length || (getResponsibleUser(actor)?.id !== game.user.id) ) return;
     const now = { combatId: combat.id, round: current.round, worldTime: game.time.worldTime };
     for ( const effect of effects ) {

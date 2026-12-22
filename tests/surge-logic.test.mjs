@@ -122,6 +122,11 @@ test("lowest spent slot, and durations", () => {
     pact: { level: 2, value: 1, max: 2 }, spell9: { level: 9, value: 0, max: 0 }
   }), "pact");
   assert.equal(L.getLowestSpentSlot({}), null);
-  assert.equal(L.getDuration("endNext", true).expiry, "turnEnd");
-  assert.equal(L.getDuration("endNext", false).expiry, "targetEnd");
+  assert.deepEqual(L.getDuration("endNext"), { value: null, expiry: "targetEnd" });
+  assert.deepEqual(L.getDuration(undefined), { value: null });
+  assert.equal(L.usesUp("save", { save: {} }), true);
+  assert.equal(L.usesUp("save", { damage: { parts: [{}] } }), false);
+  assert.equal(L.usesUp("damage", { damage: { parts: [{}] } }), true);
+  assert.equal(L.usesUp("damage", { save: {}, damage: { parts: [] } }), false);
+  assert.equal(L.usesUp(undefined, { save: {} }), false);
 });

@@ -1,5 +1,20 @@
 # Changelog
 
+## [14.3.0] - 2026-12-22
+### Added
+- **Larger Size**: The result that makes you grow now really changes your size, and the token grows with it.
+- **Bright Light**: The result that makes you radiate light now lights up your token.
+- **More Reminders**: Apply to Caster now also works for the trip to the Astral Plane and for the minor effects such as blue skin or a feather beard, each with its own duration.
+
+### Changed
+- **Next Spell**: The reminders for Disadvantage on saves and for maximum damage end with the turn in which you cast that spell, instead of staying for the whole minute.
+- **Magical Effects**: Effects of a surge now count as magical, so antimagic suppresses them.
+- **Frightened**: The effect now shows that it lasts until the end of your next turn.
+
+### Fixed
+- When a surge each turn or the healing each turn ran out, other effects ending on the same turn could stay active.
+- Getting the same result twice no longer adds up, e.g. to +4 AC.
+
 ## [14.2.0] - 2026-12-22
 ### Added
 - **Apply to Caster**: A button on the surge card puts the result on the caster: effects with their duration (e.g. resistance to all damage, +2 AC, invisible, 5 Hit Points each turn), a reminder for results without rules, or the lowest expended spell slot or the Sorcery Points back. Undo takes it back. Works with the Player's Handbook table and copies of it.

@@ -14,8 +14,8 @@ Automates the 2024 Wild Magic Sorcerer in Foundry VTT: surges after spells, Tide
 - **Surge each turn**: if the result says to roll again each turn, a new card appears at the start of each of the character's turns for a minute. Stop it with the button on the card or by deleting the effect on the character. Works with the Player's Handbook table and copies of it.
 - **Second rolls**: if a result asks for another die (e.g. which random spell is cast), it is rolled on the card, and only the outcome that applies is shown.
 - **Apply to Caster**: a button on the card puts the result on the caster:
-  - effects with their duration and rules: resistance to all damage, the spectral shield, invisible, frightened, the potted plant, vulnerability to piercing damage, the eye on the forehead, and 5 Hit Points at the start of each turn in combat
-  - reminders with the text of the result, for those the rules of the system can't cover (e.g. spells as Bonus Actions)
+  - effects with their duration and rules: resistance to all damage, the spectral shield, invisible, frightened, the potted plant, vulnerability to piercing damage, the eye on the forehead, growing by one size (with the token, unless its size is locked or the system's automatic token size is off), the bright light on the token, and 5 Hit Points at the start of each turn in combat. The same result again replaces the old effect
+  - reminders with the text of the result, for those the rules of the system can't cover (e.g. spells as Bonus Actions). Those for your next spell (Disadvantage on saves, maximum damage) end with the turn in which you cast that spell
   - the lowest expended spell slot or all Sorcery Points back
 
   Works with the Player's Handbook table and copies of it. Teleports and effects on other creatures are still up to you.

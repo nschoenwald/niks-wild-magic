@@ -116,7 +116,15 @@
       "Radiance": "Surge: Bright Light",
       "PiercingVulnerability": "Surge: Vulnerability to Piercing",
       "ThirdEye": "Surge: Eye on the Forehead",
-      "Creature": "Surge: Summoned Creature"
+      "Creature": "Surge: Summoned Creature",
+      "AstralPlane": "Surge: On the Astral Plane",
+      "Music": "Surge: Ethereal Music",
+      "Larger": "Surge: One Size Larger",
+      "Beard": "Surge: Feather Beard",
+      "Shouting": "Surge: Shouting",
+      "Butterflies": "Surge: Butterflies",
+      "Bubbles": "Surge: Pink Bubbles",
+      "BlueSkin": "Surge: Blue Skin"
     },
     "Refund": {
       "Title": "Undo the Surge?",

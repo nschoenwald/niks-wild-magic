@@ -43,6 +43,7 @@ Object.assign(globalThis, {
     on: (name, fn) => (hooks[name] ??= []).push(fn),
     once: (name, fn) => (hooks[name] ??= []).push(fn)
   },
+  ActiveEffect: { implementation: { getEffectStart: () => ({ time: game.time.worldTime }) } },
   CONST: { ACTIVE_EFFECT_SHOW_ICON: { ALWAYS: 2 } },
   CONFIG: { time: { roundTime: 6 }, queries: {}, DND5E: { movementUnits: { ft: {}, m: {} } } },
   foundry: {
@@ -150,7 +151,8 @@ function createActor(...features) {
         ...data, id, uuid: `Effect.${id}`, active: true,
         getFlag: (module, key) => data.flags?.[module]?.[key],
         setFlag: async (module, key, value) => { data.flags[module][key] = value; },
-        delete: async () => { 
+        update: async update => { Object.assign(effect, update); },
+        delete: async () => {
           actor.effects = actor.effects.filter(e => e !== effect);
           delete docs[effect.uuid];
           for ( const fn of hooks.deleteActiveEffect ?? [] ) fn(effect);
@@ -390,7 +392,7 @@ test("repeat: every own turn for a minute, once per turn", async () => {
   assert.equal(actor.effects.length, 1);
   assert.ok(await startTurn(combat, 10, [50]));
   assert.equal(await startTurn(combat, 11, [50]), undefined);
-  assert.equal(actor.effects.length, 0);
+  assert.equal(actor.effects.length, 1, "ended by Foundry");
 });
 
 test("repeat: started outside of combat, stop, undo, only one client", async () => {
@@ -473,6 +475,8 @@ test("second roll on the card, and resources back", async () => {
   const actor = createActor(points);
   const odd = await cast(actor, [20, 18, 2]);
   assert.equal(state(odd).sub.html, "Two.");
+  await press(odd, "apply");
+  assert.deepEqual(actor.effects[0].system.changes, [{ key: "system.traits.size", value: 1, type: "add" }]);
   assert.equal(odd.rolls.length, 3);
 
   const slot = await cast(actor, [20, 99, 3]);
@@ -592,4 +596,52 @@ test("creatures: what can go wrong", async () => {
   await assert.rejects(asGM("niks-wild-magic.summon", { ...request, casterUuid: "Token.other" }));
   actor.testUserPermission = () => false;
   await assert.rejects(asGM("niks-wild-magic.summon", request));
+});
+
+test("effects: the same result replaces itself, others stay", async () => {
+  const actor = createActor();
+  await press(await cast(actor, [20, 50]), "apply");
+  const [first] = actor.effects;
+  await press(await cast(actor, [20, 34]), "apply");
+  const again = await cast(actor, [20, 50]);
+  await press(again, "apply");
+  assert.equal(actor.effects.length, 2);
+  assert.ok(!actor.effects.includes(first));
+  assert.ok(actor.effects.every(e => e.system.magical));
+  await press(again, "undo");
+  assert.equal(actor.effects.length, 1);
+});
+
+test("effects for the next spell end with the turn of that spell", async () => {
+  const actor = createActor();
+  await press(await cast(actor, [20, 14]), "apply"); // Saves
+  await press(await cast(actor, [20, 30]), "apply"); // Damage
+  const [saves, damage] = actor.effects;
+  const castWith = data => call("dnd5e.postUseActivity", { actor, item: { type: "spell", system: {} }, ...data }, {}, {});
+  await castWith({});
+  assert.equal(damage.duration.value, 1);
+  await castWith({ damage: { parts: [{}] } });
+  assert.equal(saves.duration.value, 1);
+  assert.deepEqual(damage.duration, { value: null, expiry: "turnEnd" });
+  await castWith({ save: {}, damage: { parts: [] } });
+  assert.deepEqual(saves.duration, { value: null, expiry: "turnEnd" });
+  assert.equal(actor.effects.length, 2, "still there for the rolls of that spell");
+});
+
+test("effects at each turn: left to Foundry at their end, and expired ones do nothing", async () => {
+  const actor = createActor();
+  const combat = createCombat(actor);
+  await press(await cast(actor, [20, 10]), "apply");
+  await startTurn(combat, 11);
+  assert.equal(actor.healed, 0);
+  assert.equal(actor.effects.length, 1);
+  actor.effects[0].active = false;
+  await startTurn(combat, 5);
+  assert.equal(actor.healed, 0);
+});
+
+test("apply: light on the token", async () => {
+  const actor = createActor();
+  await press(await cast(actor, [20, 82]), "apply");
+  assert.deepEqual(actor.effects[0].system.changes, [{ key: "token.light.bright", value: 30, type: "upgrade" }]);
 });

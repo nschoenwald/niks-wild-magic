@@ -142,7 +142,8 @@ const REPEAT_SECONDS = 60;
  * @param {number} repeat.lastRound      Last round with a surge in that combat, or the round before the first one
  * @param {number} repeat.startTime      World time
  * @param {{combatId: string, round: number, worldTime: number}} now
- * @returns {"roll"|"skip"|"end"}  "skip": this turn was handled already, e.g. the GM went back a turn
+ * @returns {"roll"|"skip"|"end"}  "skip": this turn was handled already, e.g. the GM went back a turn.
+ *   "end": the minute is over. Foundry ends the effect
  */
 export function getRepeatStep(repeat, now) {
   if ( repeat.combatId !== now.combatId ) {
@@ -186,15 +187,21 @@ export function getLowestSpentSlot(spells) {
     .sort(([, a], [, b]) => a.level - b.level)[0]?.[0] ?? null;
 }
 
-/** Duration data of an effect. "End of the next turn", set on the own turn, must not end with the current one. */
-export function getDuration(lasts, acting) {
+/** Does a spell use up a result that waits for the next spell with a saving throw or with damage? */
+export function usesUp(nextSpell, activity) {
+  if ( nextSpell === "save" ) return !!activity.save;
+  return (nextSpell === "damage") && !!activity.damage?.parts?.length;
+}
+
+/** Duration data of an effect. The system doesn't count the turn in which "targetStart" and "targetEnd" were set. */
+export function getDuration(lasts) {
   switch ( lasts ) {
     case "minute": return { value: 1, units: "minutes" };
     case "hour": return { value: 1, units: "hours" };
+    case "day": return { value: 24, units: "hours" };
     case "startNext": return { value: null, expiry: "targetStart" };
-    case "endNext": return acting
-      ? { value: 1, units: "rounds", expiry: "turnEnd" }
-      : { value: null, expiry: "targetEnd" };
+    case "endNext": return { value: null, expiry: "targetEnd" };
+    default: return { value: null };
   }
 }
 

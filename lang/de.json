@@ -116,7 +116,15 @@
       "Radiance": "Woge: Helles Licht",
       "PiercingVulnerability": "Woge: Anfälligkeit für Stichschaden",
       "ThirdEye": "Woge: Auge auf der Stirn",
-      "Creature": "Woge: Erschienene Kreatur"
+      "Creature": "Woge: Erschienene Kreatur",
+      "AstralPlane": "Woge: Auf der Astralebene",
+      "Music": "Woge: Ätherische Musik",
+      "Larger": "Woge: Eine Größenkategorie größer",
+      "Beard": "Woge: Federbart",
+      "Shouting": "Woge: Schreien",
+      "Butterflies": "Woge: Schmetterlinge",
+      "Bubbles": "Woge: Rosa Blasen",
+      "BlueSkin": "Woge: Blaue Haut"
     },
     "Refund": {
       "Title": "Woge rückgängig machen?",

@@ -16,6 +16,9 @@ export const TEMPLATES = {
 export const TIDES_EFFECT_FLAG = "tidesAdvantage";
 export const REPEAT_EFFECT_FLAG = "repeatSurge";
 
+/** Actor effect flag of applied results: `key` of the result, `nextSpell` ("save" | "damage") if a spell uses it up. */
+export const SURGE_EFFECT_FLAG = "surgeEffect";
+
 /** Actor effect flag: UUID of the token that disappears with the effect. */
 export const SUMMON_EFFECT_FLAG = "summon";
 
