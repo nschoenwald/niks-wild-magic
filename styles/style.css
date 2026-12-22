@@ -1,0 +1,120 @@
+/* The cards take text color from the chat message and mix their accents with it, so they fit every combination of
+   the Core Interface, Core Apps and D&D 5e Chat themes. */
+.niks-wild-magic-card {
+  --wm-hue: #a83cc4;
+  --wm-accent: color-mix(in oklab, currentcolor 35%, var(--wm-hue));
+
+  padding: 0.5rem 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--wm-hue) 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--wm-hue) 7%, transparent);
+  line-height: 1.45;
+
+  &.tides {
+    --wm-hue: #1f8fb8;
+  }
+
+  &.surge {
+    border-color: var(--wm-hue);
+    background: color-mix(in srgb, var(--wm-hue) 14%, transparent);
+  }
+
+  &.undone > :not(.wm-hint, .wm-actions) {
+    opacity: 0.55;
+  }
+
+  p {
+    margin: 0.25rem 0;
+  }
+
+  .wm-header {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--wm-accent);
+    font-size: 1.1em;
+    font-weight: bold;
+  }
+
+  &.surge .wm-header i {
+    animation: niks-wild-magic-pulse 0.9s ease-in-out 3 alternate;
+  }
+
+  .wm-hint {
+    font-size: 0.9em;
+    font-style: italic;
+  }
+
+  .wm-result {
+    margin: 0.375rem 0;
+    padding: 0.375rem 0.5rem;
+    border-inline-start: 3px solid var(--wm-hue);
+    background: color-mix(in srgb, currentcolor 5%, transparent);
+
+    &.rejected {
+      border-inline-start-color: transparent;
+      font-size: 0.9em;
+      opacity: 0.55;
+    }
+  }
+
+  .wm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+
+    &:not(:has(button)) {
+      display: none;
+    }
+
+    button {
+      flex: 1 1 auto;
+      width: auto;
+    }
+
+    .wm-undo {
+      flex: 0 1 auto;
+      margin-inline-start: auto;
+    }
+  }
+}
+
+.niks-wild-magic-choose .wm-choices {
+  max-height: 50vh;
+  overflow-y: auto;
+
+  label {
+    display: grid;
+    grid-template-columns: 1.25rem 3.5rem 1fr;
+    gap: 0.5rem;
+    align-items: start;
+    padding: 0.375rem 0.25rem;
+    border-bottom: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
+    cursor: var(--cursor-pointer);
+
+    &:hover {
+      background: color-mix(in srgb, currentcolor 7%, transparent);
+    }
+  }
+
+  input[type="radio"] {
+    margin: 0;
+  }
+
+  .wm-range {
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes niks-wild-magic-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .niks-wild-magic-card.surge .wm-header i {
+    animation: none;
+  }
+}

@@ -1,0 +1,10 @@
+<p>{{localize "NIKS_WILD_MAGIC.Choose.Hint"}}</p>
+<div class="wm-choices">
+  {{#each options}}
+  <label>
+    <input type="radio" name="effect" value="{{index}}" {{#if checked}}checked{{/if}}>
+    <span class="wm-range">{{range}}</span>
+    <span>{{text}}</span>
+  </label>
+  {{/each}}
+</div>

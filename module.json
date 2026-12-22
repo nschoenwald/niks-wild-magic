@@ -1,0 +1,60 @@
+{
+  "id": "niks-wild-magic",
+  "title": "Nik's Wild Magic Surge",
+  "description": "Automates Wild Magic Surge, Tides of Chaos, Controlled Chaos and Tamed Surge of the 2024 Wild Magic Sorcerer for D&D 5e.",
+  "url": "https://github.com/nschoenwald/niks-wild-magic",
+  "manifest": "https://github.com/nschoenwald/niks-wild-magic/releases/latest/download/module.json",
+  "download": "https://github.com/nschoenwald/niks-wild-magic/releases/latest/download/module.zip",
+  "bugs": "https://github.com/nschoenwald/niks-wild-magic/issues",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "license": "LICENSE",
+  "version": "14.1.0",
+  "compatibility": {
+    "minimum": "14.371",
+    "verified": "14.371",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.1.2",
+          "verified": "6.1.2"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "dnd-players-handbook",
+        "type": "module",
+        "reason": "Its Wild Magic Surge table is used unless you choose your own."
+      }
+    ]
+  },
+  "authors": [
+    {
+      "name": "nikolai.sw"
+    }
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "de",
+      "name": "Deutsch",
+      "path": "lang/de.json"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/style.css"
+  ]
+}

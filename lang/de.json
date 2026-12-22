@@ -1,0 +1,75 @@
+{
+  "NIKS_WILD_MAGIC": {
+    "Settings": {
+      "surgeTable": {
+        "Name": "Tabelle für Wogen",
+        "Hint": "Die Zufallstabelle für Wogen, aus der Welt oder einem Kompendium: hierher ziehen oder die UUID einfügen. Leer: die Tabelle „Wild Magic Surge“ aus dem Player's-Handbook-Modul, falls es aktiv ist."
+      },
+      "surgeCheck": {
+        "Name": "Wurf auf eine Woge",
+        "Hint": "Ob der W20 nach jedem passenden Zauber automatisch gewürfelt wird oder über einen Knopf auf der Chatkarte.",
+        "Choices": {
+          "auto": "Automatisch würfeln",
+          "prompt": "Per Knopf nachfragen"
+        }
+      },
+      "visibility": {
+        "Name": "Sichtbarkeit der Karten",
+        "Hint": "Wer die Chatkarten dieses Moduls sieht. Bei „Nur SL“ bedient die SL auch die Knöpfe.",
+        "Choices": {
+          "public": "Alle",
+          "gm": "SL und Zaubernde",
+          "blind": "Nur SL",
+          "user": "Chatmodus der Zaubernden"
+        }
+      },
+      "classSpellsOnly": {
+        "Name": "Nur Zauber der Klasse Zauberer",
+        "Hint": "Nur Zauber der Klasse mit der Unterklasse Wilde Magie lösen Wogen aus, wie in den Regeln von 2024. Aus: jeder mit einem Zauberplatz gewirkte Zauber."
+      },
+      "tidesReminder": {
+        "Name": "Erinnerung an Gezeiten des Chaos",
+        "Hint": "Zeigt eine Karte, wenn Gezeiten des Chaos eingesetzt wird, als Erinnerung daran, dass der nächste Zauber eine Woge auslöst."
+      },
+      "subclassIdentifier": {
+        "Name": "Kennungen der Unterklasse",
+        "Hint": "Kennungen (Identifier) der Unterklassen mit Wilder Magie, durch Kommas getrennt. Nur für eigene Inhalte nötig."
+      }
+    },
+    "Card": {
+      "Surge": "Woge wilder Magie!",
+      "Check": "Wurf auf eine Woge wilder Magie",
+      "Trigger": "Nach dem Wirken von {spell}",
+      "TriggerTides": "{spell} gewirkt, nachdem Gezeiten des Chaos eingesetzt wurde",
+      "Calm": "Die Magie bleibt zahm … vorerst.",
+      "ControlledChaos": "Kontrolliertes Chaos: Wähle eines der beiden Ergebnisse.",
+      "Tamed": "Mit Gezähmte Woge gewählt",
+      "TidesRestored": "Gezeiten des Chaos ist wieder verfügbar.",
+      "Undone": "Rückgängig gemacht",
+      "NoResult": "Die Tabelle hat kein Ergebnis mehr übrig."
+    },
+    "Action": {
+      "Check": "Auf eine Woge würfeln",
+      "Table": "Auf der Tabelle würfeln",
+      "Tame": "Effekt wählen (Gezähmte Woge)",
+      "Pick": "Dieses Ergebnis nehmen",
+      "Undo": "Rückgängig"
+    },
+    "Tides": {
+      "Title": "Gezeiten des Chaos",
+      "Used": "Du hast Vorteil bei einem W20-Test.",
+      "Next": "Dein nächster Zauberer-Zauber, den du mit einem Zauberplatz wirkst, löst eine Woge aus und lädt dieses Merkmal wieder auf."
+    },
+    "Choose": {
+      "Title": "Gezähmte Woge",
+      "Hint": "Wähle den Effekt der Woge. Gehört ein Wurf dazu, musst du ihn machen.",
+      "Confirm": "Diesen Effekt nehmen"
+    },
+    "Warning": {
+      "NoTable": "Es ist keine Tabelle für Wogen wilder Magie eingerichtet. Die SL kann sie in den Einstellungen von Nik's Wild Magic Surge wählen.",
+      "AlreadyChecked": "In diesem Zug wurde schon auf eine Woge gewürfelt.",
+      "TamedSpent": "Gezähmte Woge hat keine Anwendung mehr übrig.",
+      "Failed": "In Nik's Wild Magic Surge ist ein Fehler aufgetreten. Einzelheiten stehen in der Konsole (F12)."
+    }
+  }
+}

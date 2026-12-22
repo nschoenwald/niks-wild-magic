@@ -1,0 +1,75 @@
+{
+  "NIKS_WILD_MAGIC": {
+    "Settings": {
+      "surgeTable": {
+        "Name": "Surge Table",
+        "Hint": "The roll table for surges, from the world or a compendium: drop it here or paste its UUID. Empty: the Wild Magic Surge table of the Player's Handbook module, if it is active."
+      },
+      "surgeCheck": {
+        "Name": "Surge Check",
+        "Hint": "Whether the d20 is rolled automatically after each eligible spell, or with a button on the chat card.",
+        "Choices": {
+          "auto": "Roll automatically",
+          "prompt": "Ask with a button"
+        }
+      },
+      "visibility": {
+        "Name": "Card Visibility",
+        "Hint": "Who sees the chat cards of this module. With GM only, the GM uses their buttons.",
+        "Choices": {
+          "public": "Everyone",
+          "gm": "GM and caster",
+          "blind": "GM only",
+          "user": "The caster's chat mode"
+        }
+      },
+      "classSpellsOnly": {
+        "Name": "Sorcerer Spells Only",
+        "Hint": "Only spells of the class with the Wild Magic subclass cause surges, as in the 2024 rules. Off: every spell cast with a spell slot does."
+      },
+      "tidesReminder": {
+        "Name": "Tides of Chaos Reminder",
+        "Hint": "Posts a card when Tides of Chaos is used, as a reminder that the next spell surges."
+      },
+      "subclassIdentifier": {
+        "Name": "Subclass Identifiers",
+        "Hint": "Identifiers of the subclasses with Wild Magic, separated by commas. Only needed for homebrew."
+      }
+    },
+    "Card": {
+      "Surge": "Wild Magic Surge!",
+      "Check": "Wild Magic Surge Check",
+      "Trigger": "After casting {spell}",
+      "TriggerTides": "Casting {spell} after using Tides of Chaos",
+      "Calm": "The magic stays tame… for now.",
+      "ControlledChaos": "Controlled Chaos: choose one of the two results.",
+      "Tamed": "Chosen with Tamed Surge",
+      "TidesRestored": "Tides of Chaos is available again.",
+      "Undone": "Undone",
+      "NoResult": "The table has no result left to draw."
+    },
+    "Action": {
+      "Check": "Roll for a Surge",
+      "Table": "Roll on the Table",
+      "Tame": "Choose Effect (Tamed Surge)",
+      "Pick": "Use this result",
+      "Undo": "Undo"
+    },
+    "Tides": {
+      "Title": "Tides of Chaos",
+      "Used": "You have Advantage on one D20 Test.",
+      "Next": "Your next Sorcerer spell cast with a spell slot causes a surge and recharges this feature."
+    },
+    "Choose": {
+      "Title": "Tamed Surge",
+      "Hint": "Choose the effect of the surge. If it involves a roll, make that roll.",
+      "Confirm": "Use this effect"
+    },
+    "Warning": {
+      "NoTable": "No Wild Magic Surge table is set up. A GM can choose one in the settings of Nik's Wild Magic Surge.",
+      "AlreadyChecked": "The surge check was already made this turn.",
+      "TamedSpent": "Tamed Surge has no uses left.",
+      "Failed": "Nik's Wild Magic Surge ran into an error. Details are in the console (F12)."
+    }
+  }
+}
