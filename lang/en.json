@@ -27,6 +27,14 @@
         "Name": "Sorcerer Spells Only",
         "Hint": "Only spells of the class with the Wild Magic subclass cause surges, as in the 2024 rules. Off: every spell cast with a spell slot does."
       },
+      "tidesAdvantage": {
+        "Name": "Tides of Chaos: Advantage",
+        "Hint": "Using Tides of Chaos gives the next attack roll, ability check or saving throw Advantage. Until then, an effect on the character shows it."
+      },
+      "repeatSurge": {
+        "Name": "Surge Each Turn",
+        "Hint": "If the result says to roll again each turn, the module does so at the start of the character's turns for a minute. An effect on the character shows it; delete it to stop. Works with the Player's Handbook table and copies of it."
+      },
       "tidesReminder": {
         "Name": "Tides of Chaos Reminder",
         "Hint": "Posts a card when Tides of Chaos is used, as a reminder that the next spell surges."
@@ -46,19 +54,31 @@
       "Tamed": "Chosen with Tamed Surge",
       "TidesRestored": "Tides of Chaos is available again.",
       "Undone": "Undone",
-      "NoResult": "The table has no result left to draw."
+      "NoResult": "The table has no result left to draw.",
+      "TriggerRepeat": "At the start of your turn",
+      "Ignored": "This result is ignored on a repeated roll.",
+      "Repeats": "For the next minute, the table is rolled again at the start of each of your turns.",
+      "Stopped": "No more rolls at the start of your turns.",
+      "Applied": "Applied to the caster.",
+      "SpellCast": "The spell was cast. Undo doesn't take back what it did.",
+      "Summoned": "The creature appeared. It disappears after 1 minute."
     },
     "Action": {
       "Check": "Roll for a Surge",
       "Table": "Roll on the Table",
       "Tame": "Choose Effect (Tamed Surge)",
       "Pick": "Use this result",
-      "Undo": "Undo"
+      "Undo": "Undo",
+      "Stop": "Stop repeating",
+      "Apply": "Apply to Caster",
+      "Cast": "Cast the Spell",
+      "Summon": "Summon the Creature"
     },
     "Tides": {
       "Title": "Tides of Chaos",
       "Used": "You have Advantage on one D20 Test.",
-      "Next": "Your next Sorcerer spell cast with a spell slot causes a surge and recharges this feature."
+      "Next": "Your next Sorcerer spell cast with a spell slot causes a surge and recharges this feature.",
+      "UsedAutomatic": "Your next D20 Test has Advantage."
     },
     "Choose": {
       "Title": "Tamed Surge",
@@ -69,7 +89,38 @@
       "NoTable": "No Wild Magic Surge table is set up. A GM can choose one in the settings of Nik's Wild Magic Surge.",
       "AlreadyChecked": "The surge check was already made this turn.",
       "TamedSpent": "Tamed Surge has no uses left.",
-      "Failed": "Nik's Wild Magic Surge ran into an error. Details are in the console (F12)."
+      "Failed": "Nik's Wild Magic Surge ran into an error. Details are in the console (F12).",
+      "NothingToRestore": "There is nothing to restore.",
+      "NoSpell": "The spell wasn't found in the compendiums of the Player's Handbook and the system.",
+      "NoCreatureInRange": "There is no other creature in range. Choose the target yourself.",
+      "NoGM": "A GM has to be connected for the creature to appear.",
+      "NoToken": "The character has no token on the scene you are viewing.",
+      "NoSpace": "There is no free space in range.",
+      "NoCreature": "The creature wasn't found. It needs the Monster Manual module."
+    },
+    "Effect": {
+      "Tides": "Tides of Chaos: Advantage",
+      "Repeat": "Wild Magic Surge Each Turn",
+      "Regeneration": "Surge: Regain 5 HP Each Turn",
+      "SaveDisadvantage": "Surge: Disadvantage on Saves Against Your Next Spell",
+      "BonusActionSpells": "Surge: Spells as Bonus Actions",
+      "MaximumDamage": "Surge: Maximum Spell Damage",
+      "Resistance": "Surge: Resistance to All Damage",
+      "PottedPlant": "Surge: Potted Plant",
+      "Teleport": "Surge: Teleport as a Bonus Action",
+      "Invisible": "Surge: Invisible",
+      "SpectralShield": "Surge: Spectral Shield",
+      "BurningTouch": "Surge: Burning Touch",
+      "Reincarnation": "Surge: Revive on Death",
+      "Frightened": "Surge: Frightened",
+      "Radiance": "Surge: Bright Light",
+      "PiercingVulnerability": "Surge: Vulnerability to Piercing",
+      "ThirdEye": "Surge: Eye on the Forehead",
+      "Creature": "Surge: Summoned Creature"
+    },
+    "Refund": {
+      "Title": "Undo the Surge?",
+      "Hint": "The casting of {spell} was refunded. Undo its Wild Magic Surge card as well?"
     }
   }
 }

@@ -58,6 +58,11 @@
     }
   }
 
+  .wm-sub {
+    margin-top: 0.25rem;
+    font-weight: bold;
+  }
+
   .wm-actions {
     display: flex;
     flex-wrap: wrap;

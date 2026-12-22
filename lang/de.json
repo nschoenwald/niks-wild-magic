@@ -27,6 +27,14 @@
         "Name": "Nur Zauber der Klasse Zauberer",
         "Hint": "Nur Zauber der Klasse mit der Unterklasse Wilde Magie lösen Wogen aus, wie in den Regeln von 2024. Aus: jeder mit einem Zauberplatz gewirkte Zauber."
       },
+      "tidesAdvantage": {
+        "Name": "Gezeiten des Chaos: Vorteil",
+        "Hint": "Nach dem Einsatz von Gezeiten des Chaos hat der nächste Angriffswurf, Attributswurf oder Rettungswurf Vorteil. Bis dahin zeigt ein Effekt auf dem Charakter das an."
+      },
+      "repeatSurge": {
+        "Name": "Woge in jedem Zug",
+        "Hint": "Verlangt das Ergebnis, in jedem Zug erneut zu würfeln, macht das Modul das eine Minute lang zu Beginn der Züge des Charakters. Ein Effekt auf dem Charakter zeigt das an; lösche ihn, um es zu beenden. Funktioniert mit der Tabelle aus dem Player's Handbook und Kopien davon."
+      },
       "tidesReminder": {
         "Name": "Erinnerung an Gezeiten des Chaos",
         "Hint": "Zeigt eine Karte, wenn Gezeiten des Chaos eingesetzt wird, als Erinnerung daran, dass der nächste Zauber eine Woge auslöst."
@@ -46,19 +54,31 @@
       "Tamed": "Mit Gezähmte Woge gewählt",
       "TidesRestored": "Gezeiten des Chaos ist wieder verfügbar.",
       "Undone": "Rückgängig gemacht",
-      "NoResult": "Die Tabelle hat kein Ergebnis mehr übrig."
+      "NoResult": "Die Tabelle hat kein Ergebnis mehr übrig.",
+      "TriggerRepeat": "Zu Beginn deines Zuges",
+      "Ignored": "Dieses Ergebnis wird bei einem wiederholten Wurf ignoriert.",
+      "Repeats": "Eine Minute lang wird zu Beginn jedes deiner Züge erneut auf der Tabelle gewürfelt.",
+      "Stopped": "Keine weiteren Würfe zu Beginn deiner Züge.",
+      "Applied": "Auf die zaubernde Person angewendet.",
+      "SpellCast": "Der Zauber wurde gewirkt. „Rückgängig“ nimmt seine Wirkung nicht zurück.",
+      "Summoned": "Die Kreatur ist erschienen. Sie verschwindet nach 1 Minute."
     },
     "Action": {
       "Check": "Auf eine Woge würfeln",
       "Table": "Auf der Tabelle würfeln",
       "Tame": "Effekt wählen (Gezähmte Woge)",
       "Pick": "Dieses Ergebnis nehmen",
-      "Undo": "Rückgängig"
+      "Undo": "Rückgängig",
+      "Stop": "Wiederholung beenden",
+      "Apply": "Auf Zaubernde anwenden",
+      "Cast": "Zauber wirken",
+      "Summon": "Kreatur erscheinen lassen"
     },
     "Tides": {
       "Title": "Gezeiten des Chaos",
       "Used": "Du hast Vorteil bei einem W20-Test.",
-      "Next": "Dein nächster Zauberer-Zauber, den du mit einem Zauberplatz wirkst, löst eine Woge aus und lädt dieses Merkmal wieder auf."
+      "Next": "Dein nächster Zauberer-Zauber, den du mit einem Zauberplatz wirkst, löst eine Woge aus und lädt dieses Merkmal wieder auf.",
+      "UsedAutomatic": "Dein nächster W20-Test hat Vorteil."
     },
     "Choose": {
       "Title": "Gezähmte Woge",
@@ -69,7 +89,38 @@
       "NoTable": "Es ist keine Tabelle für Wogen wilder Magie eingerichtet. Die SL kann sie in den Einstellungen von Nik's Wild Magic Surge wählen.",
       "AlreadyChecked": "In diesem Zug wurde schon auf eine Woge gewürfelt.",
       "TamedSpent": "Gezähmte Woge hat keine Anwendung mehr übrig.",
-      "Failed": "In Nik's Wild Magic Surge ist ein Fehler aufgetreten. Einzelheiten stehen in der Konsole (F12)."
+      "Failed": "In Nik's Wild Magic Surge ist ein Fehler aufgetreten. Einzelheiten stehen in der Konsole (F12).",
+      "NothingToRestore": "Es gibt nichts wiederherzustellen.",
+      "NoSpell": "Der Zauber wurde in den Kompendien des Spielerhandbuchs und des Systems nicht gefunden.",
+      "NoCreatureInRange": "Es ist keine andere Kreatur in Reichweite. Wähle das Ziel selbst.",
+      "NoGM": "Damit die Kreatur erscheint, muss eine Spielleitung verbunden sein.",
+      "NoToken": "Der Charakter hat keinen Token auf der Szene, die du gerade ansiehst.",
+      "NoSpace": "In Reichweite ist kein Platz frei.",
+      "NoCreature": "Die Kreatur wurde nicht gefunden. Dafür wird das Modul des Monsterhandbuchs benötigt."
+    },
+    "Effect": {
+      "Tides": "Gezeiten des Chaos: Vorteil",
+      "Repeat": "Woge wilder Magie in jedem Zug",
+      "Regeneration": "Woge: 5 TP pro Zug",
+      "SaveDisadvantage": "Woge: Nachteil auf Rettungswürfe gegen deinen nächsten Zauber",
+      "BonusActionSpells": "Woge: Zauber als Bonusaktion",
+      "MaximumDamage": "Woge: Maximaler Zauberschaden",
+      "Resistance": "Woge: Resistenz gegen allen Schaden",
+      "PottedPlant": "Woge: Topfpflanze",
+      "Teleport": "Woge: Teleport als Bonusaktion",
+      "Invisible": "Woge: Unsichtbar",
+      "SpectralShield": "Woge: Geisterhafter Schild",
+      "BurningTouch": "Woge: Brennende Berührung",
+      "Reincarnation": "Woge: Wiederbelebung beim Tod",
+      "Frightened": "Woge: Verängstigt",
+      "Radiance": "Woge: Helles Licht",
+      "PiercingVulnerability": "Woge: Anfälligkeit für Stichschaden",
+      "ThirdEye": "Woge: Auge auf der Stirn",
+      "Creature": "Woge: Erschienene Kreatur"
+    },
+    "Refund": {
+      "Title": "Woge rückgängig machen?",
+      "Hint": "Das Wirken von {spell} wurde erstattet. Auch die Karte zur Woge wilder Magie rückgängig machen?"
     }
   }
 }

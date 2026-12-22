@@ -5,12 +5,17 @@ import { FEATURES, MODULE_ID, TEMPLATES } from "./constants.js";
 import {
   didSpendItemUses, didSpendSlot, getWildMagicSubclass, hasCheckedThisTurn, isWildMagicSpell, restoreTides
 } from "./features.js";
+import { registerRepeatSurge } from "./repeat-surge.js";
 import { getSetting, migrateSettings, registerSettings } from "./settings.js";
-import { onRenderChatMessage, postSurgeCard, postTidesReminder } from "./surge-card.js";
+import { offerUndo, onRenderChatMessage, postSurgeCard, postTidesReminder } from "./surge-card.js";
+import { getDefinition } from "./surge-effects.js";
+import { registerSummons } from "./summons.js";
 import { getTableUuid } from "./surge-table.js";
+import { grantTidesAdvantage, refundTidesAdvantage, registerTidesAdvantage } from "./tides-advantage.js";
 
 Hooks.once("init", () => {
   registerSettings();
+  registerSummons(state => getDefinition(state)?.creature);
   foundry.applications.handlebars.loadTemplates(Object.values(TEMPLATES));
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 });
@@ -24,8 +29,14 @@ Hooks.once("ready", async () => {
     });
   });
 
+  registerTidesAdvantage();
+  registerRepeatSurge((actor, repeatUuid) => postSurgeCard(actor, { reason: "repeat", repeatUuid }));
+  Hooks.on("updateChatMessage", (message, changed, options, userId) => {
+    if ( (userId === game.user.id) && (changed.system?.deltas === null) ) onRefund(message);
+  });
+
   await migrateSettings();
-  if ( game.user.isActiveGM && !getTableUuid() ) {
+  if ( game.user.isActiveGM && !getTableUuid() && game.actors.some(getWildMagicSubclass) ) {
     ui.notifications.warn("NIKS_WILD_MAGIC.Warning.NoTable", { localize: true });
   }
 });
@@ -42,8 +53,11 @@ async function onUseActivity(activity, results) {
   const subclass = getWildMagicSubclass(actor);
   if ( !subclass ) return;
 
+  const usageId = results.message?.id ?? null;
   if ( !isSpell ) {
-    if ( getSetting("tidesReminder") && didSpendItemUses(item, results) ) await postTidesReminder(actor);
+    if ( !didSpendItemUses(item, results) ) return;
+    await grantTidesAdvantage(actor, item, usageId);
+    if ( getSetting("tidesReminder") ) await postTidesReminder(actor);
     return;
   }
 
@@ -51,7 +65,18 @@ async function onUseActivity(activity, results) {
   if ( getSetting("classSpellsOnly") && !isWildMagicSpell(item, actor, subclass) ) return;
 
   // The cast itself recharges Tides of Chaos, and the surge needs no d20
-  if ( await restoreTides(actor) ) return postSurgeCard(actor, { spellName: item.name, reason: "tides" });
+  if ( await restoreTides(actor) ) return postSurgeCard(actor, { spellName: item.name, reason: "tides", usageId });
   if ( hasCheckedThisTurn(actor) ) return;
-  return postSurgeCard(actor, { spellName: item.name, reason: "check" });
+  return postSurgeCard(actor, { spellName: item.name, reason: "check", usageId });
+}
+
+/** The system's Refund button was used on a usage card: it empties the card's consumption. */
+async function onRefund(message) {
+  const actor = message.getAssociatedActor?.();
+  try {
+    if ( actor ) await refundTidesAdvantage(actor, message.id);
+    await offerUndo(message.id);
+  } catch ( err ) {
+    console.error(`${MODULE_ID} | Could not handle a refund`, err);
+  }
 }

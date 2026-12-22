@@ -19,6 +19,8 @@ export function registerSettings() {
     required: true, blank: false, initial: "public", choices: choices("visibility", ["public", "gm", "blind", "user"])
   }));
   register("classSpellsOnly", new BooleanField({ initial: true }));
+  register("tidesAdvantage", new BooleanField({ initial: true }));
+  register("repeatSurge", new BooleanField({ initial: true }));
   register("tidesReminder", new BooleanField({ initial: true }));
   register("subclassIdentifier", new StringField({ required: true, initial: "wild-magic-sorcery, wild-magic" }));
 }

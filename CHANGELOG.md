@@ -1,5 +1,18 @@
 # Changelog
 
+## [14.2.0] - 2026-12-22
+### Added
+- **Apply to Caster**: A button on the surge card puts the result on the caster: effects with their duration (e.g. resistance to all damage, +2 AC, invisible, 5 Hit Points each turn), a reminder for results without rules, or the lowest expended spell slot or the Sorcery Points back. Undo takes it back. Works with the Player's Handbook table and copies of it.
+- **Random Spells**: A button on the card casts the rolled spell right away, without a spell slot, Concentration or another surge. Targets like "yourself" or "a random creature" are chosen automatically.
+- **Summoned Creatures**: A button on the card places the rolled creature on a random free space near the caster. It is under the GM's control and disappears after 1 minute. Needs a connected GM and the Monster Manual module.
+- **Second Rolls**: If a result asks for another die, it is rolled on the card, and only the outcome that applies is shown.
+- **Tides of Chaos: Advantage**: After using Tides of Chaos, the next attack roll, ability check or saving throw gets Advantage automatically. An effect on the character shows it until it is used. Can be turned off.
+- **Surge Each Turn**: When the table says to roll again each turn, a new card appears at the start of each of the character's turns for a minute, with a button to stop. Can be turned off.
+- **Refunds**: Refunding a spell on its chat card offers to undo its surge as well. Refunding Tides of Chaos takes its Advantage back.
+
+### Changed
+- The warning about a missing surge table only appears at the start if a character has the Wild Magic subclass.
+
 ## [14.1.0] - 2026-12-22
 ### Added
 - **Controlled Chaos**: The surge table is rolled twice and you pick a result on the card.

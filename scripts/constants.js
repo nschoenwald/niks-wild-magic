@@ -12,12 +12,22 @@ export const TEMPLATES = {
   choose: `modules/${MODULE_ID}/templates/choose-effect.hbs`
 };
 
+/** Actor effect flags: Advantage from Tides of Chaos, and what happens at the start of each turn. */
+export const TIDES_EFFECT_FLAG = "tidesAdvantage";
+export const REPEAT_EFFECT_FLAG = "repeatSurge";
+
+/** Actor effect flag: UUID of the token that disappears with the effect. */
+export const SUMMON_EFFECT_FLAG = "summon";
+
 /** Item identifiers of the features. They stay English in every language. */
 export const FEATURES = {
   tides: "tides-of-chaos",
   controlledChaos: "controlled-chaos",
   tamedSurge: "tamed-surge"
 };
+
+/** Where to look for spells, best first. The ids are the same in both. */
+export const SPELL_PACKS = ["dnd-players-handbook.spells", "dnd5e.spells24"];
 
 /** The Player's Handbook's table, used while no other table is chosen. */
 export const PHB_MODULE = "dnd-players-handbook";

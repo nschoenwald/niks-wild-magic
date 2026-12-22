@@ -73,13 +73,19 @@ export function isWildMagicSpell(spell, actor, subclass) {
 /* -------------------------------------------- */
 
 /** The actor's combatant in a started combat and the key of the current turn. */
-function getTurn(actor) {
+export function getTurn(actor) {
   for ( const combat of game.combats ) {
     if ( !combat.active || !combat.started ) continue;
     const combatant = combat.combatants.find(c => c.actor?.uuid === actor.uuid);
-    if ( combatant ) return { combatant, key: turnKey({ round: combat.round, actingId: combat.combatant?.id }) };
+    if ( combatant ) return { combat, combatant, key: turnKey({ round: combat.round, actingId: combat.combatant?.id }) };
   }
   return null;
+}
+
+/** Is it the actor's turn? */
+export function isActing(actor) {
+  const turn = getTurn(actor);
+  return !!turn && (turn.combat.combatant?.id === turn.combatant.id);
 }
 
 export function hasCheckedThisTurn(actor) {

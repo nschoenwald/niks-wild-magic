@@ -3,6 +3,6 @@
     <i class="fa-solid fa-water" inert></i>
     <span>{{localize "NIKS_WILD_MAGIC.Tides.Title"}}</span>
   </header>
-  <p>{{localize "NIKS_WILD_MAGIC.Tides.Used"}}</p>
+  <p>{{#if automatic}}{{localize "NIKS_WILD_MAGIC.Tides.UsedAutomatic"}}{{else}}{{localize "NIKS_WILD_MAGIC.Tides.Used"}}{{/if}}</p>
   <p class="wm-hint">{{localize "NIKS_WILD_MAGIC.Tides.Next"}}</p>
 </div>

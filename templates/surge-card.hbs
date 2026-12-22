@@ -5,7 +5,8 @@
   </header>
 
   <p class="wm-trigger">
-    {{#if tides}}{{localize "NIKS_WILD_MAGIC.Card.TriggerTides" spell=spellName}}
+    {{#if repeat}}{{localize "NIKS_WILD_MAGIC.Card.TriggerRepeat"}}
+    {{else if tides}}{{localize "NIKS_WILD_MAGIC.Card.TriggerTides" spell=spellName}}
     {{else}}{{localize "NIKS_WILD_MAGIC.Card.Trigger" spell=spellName}}{{/if}}
   </p>
 
@@ -19,13 +20,22 @@
   {{#each options}}
   <section class="wm-result{{#if rejected}} rejected{{/if}}">
     {{#if total}}<span data-wm-roll="{{roll}}">{{total}}</span>{{/if}}
+    {{#if sub}}
+    {{#if sub.intro}}<div class="wm-text">{{{sub.intro}}}</div>{{/if}}
+    <div class="wm-text wm-sub"><span data-wm-roll="{{sub.roll}}">{{sub.total}}</span> {{{sub.html}}}</div>
+    {{else}}
     <div class="wm-text">{{{html}}}</div>
+    {{/if}}
     {{#if ../actions.pick}}
     <button type="button" data-wm-action="pick" data-index="{{index}}">{{localize "NIKS_WILD_MAGIC.Action.Pick"}}</button>
     {{/if}}
   </section>
   {{/each}}
 
+  {{#if ignored}}<p class="wm-hint">{{localize "NIKS_WILD_MAGIC.Card.Ignored"}}</p>{{/if}}
+  {{#if repeats}}{{#unless undone}}<p class="wm-hint">{{localize "NIKS_WILD_MAGIC.Card.Repeats"}}</p>{{/unless}}{{/if}}
+  {{#if applied}}{{#unless undone}}<p class="wm-hint"><i class="fa-solid fa-check" inert></i> {{#if applyAs.spell}}{{localize "NIKS_WILD_MAGIC.Card.SpellCast"}}{{else if applyAs.creature}}{{localize "NIKS_WILD_MAGIC.Card.Summoned"}}{{else}}{{localize "NIKS_WILD_MAGIC.Card.Applied"}}{{/if}}</p>{{/unless}}{{/if}}
+  {{#if stopped}}<p class="wm-hint">{{localize "NIKS_WILD_MAGIC.Card.Stopped"}}</p>{{/if}}
   {{#if noTable}}<p class="wm-hint">{{localize "NIKS_WILD_MAGIC.Warning.NoTable"}}</p>{{/if}}
   {{#if tidesRestored}}{{#unless undone}}
   <p class="wm-hint"><i class="fa-solid fa-water" inert></i> {{localize "NIKS_WILD_MAGIC.Card.TidesRestored"}}</p>
@@ -41,6 +51,12 @@
     {{/if}}
     {{#if actions.tame}}
     <button type="button" data-wm-action="tame"><i class="fa-solid fa-hand-sparkles" inert></i> {{localize "NIKS_WILD_MAGIC.Action.Tame"}}</button>
+    {{/if}}
+    {{#if actions.apply}}
+    <button type="button" data-wm-action="apply"><i class="fa-solid fa-wand-magic-sparkles" inert></i> {{#if applyAs.spell}}{{localize "NIKS_WILD_MAGIC.Action.Cast"}}{{else if applyAs.creature}}{{localize "NIKS_WILD_MAGIC.Action.Summon"}}{{else}}{{localize "NIKS_WILD_MAGIC.Action.Apply"}}{{/if}}</button>
+    {{/if}}
+    {{#if actions.stop}}
+    <button type="button" class="wm-undo" data-wm-action="stop"><i class="fa-solid fa-ban" inert></i> {{localize "NIKS_WILD_MAGIC.Action.Stop"}}</button>
     {{/if}}
     {{#if actions.undo}}
     <button type="button" class="wm-undo" data-wm-action="undo"><i class="fa-solid fa-rotate-left" inert></i> {{localize "NIKS_WILD_MAGIC.Action.Undo"}}</button>

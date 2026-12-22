@@ -4,13 +4,22 @@
  * Card state (stored on the chat message):
  *   status       "pending" (d20 not rolled) | "calm" (no surge) | "due" (surge, table not rolled) |
  *                "choose" (Controlled Chaos: two results) | "done" | "undone"
- *   reason       "check" | "tides"
+ *   reason       "check" | "tides" | "repeat" (start of a turn, no cast)
  *   check        { roll, total } | null       `roll` is an index into the message's rolls
- *   options      [{ roll, total, html }]      results of the table
+ *   options      [{ roll, total, html, row }]  results of the table; `row`: highest number of the row in the
+ *                                             Player's Handbook's table, null in others
  *   chosen       index into options | null
+ *   sub          { die, roll, total, intro, html } | null   second roll that the result asks for
+ *   applied      what "Apply" did, for undoing it | null
  *   canTame      Tamed Surge is available for this cast
  *   tamed        the effect was chosen with Tamed Surge
+ *   usageId      chat message of the cast, to notice its refund
+ *   repeatUuid   effect that repeats the surge each turn: started by this card, or the cause of a "repeat" card
+ *   stopped      the repetition was ended with this card's button
  */
+
+/** Row of the Player's Handbook's table that repeats the surge each turn. */
+const REPEAT_ROW = 4;
 
 /**
  * Did an activity's consumption spend a spell slot?
@@ -50,11 +59,13 @@ export function turnKey({ round, actingId }) {
 }
 
 /** State of a new card. */
-export function createState({ actorUuid, spellName, reason, canTame = false, tidesRestored = false }) {
+export function createState({ actorUuid, spellName, reason, canTame = false, tidesRestored = false,
+  usageId = null, repeatUuid = null }) {
   return {
-    actorUuid, spellName, reason, canTame, tidesRestored,
-    status: reason === "tides" ? "due" : "pending",
-    check: null, options: [], chosen: null, tamed: false, combatantUuid: null, noTable: false
+    actorUuid, spellName, reason, canTame, tidesRestored, usageId, repeatUuid,
+    status: reason === "check" ? "pending" : "due",
+    check: null, options: [], chosen: null, tamed: false, combatantUuid: null, noTable: false,
+    stopped: false, sub: null, applied: null
   };
 }
 
@@ -82,16 +93,109 @@ export function rollsTableAutomatically(state) {
   return (state.status === "due") && !state.canTame;
 }
 
-/** Buttons of a card. */
-export function getActions(state) {
+export const getFinalOption = state => (state.status === "done" ? state.options[state.chosen] ?? null : null);
+
+/** Key of the final result: the row, or "row.result" after a second roll. Null in unknown tables. */
+export function getEffectKey(state) {
+  const row = getFinalOption(state)?.row;
+  if ( !row ) return null;
+  return state.sub ? `${row}.${state.sub.total}` : `${row}`;
+}
+
+/**
+ * Buttons of a card.
+ * @param {object} state
+ * @param {Record<string, object>} [effects]  Results that can be applied, by effect key
+ */
+export function getActions(state, effects = {}) {
   const { status } = state;
   return {
     check: status === "pending",
     table: status === "due",
     tame: state.canTame && ["pending", "calm", "due"].includes(status),
     pick: status === "choose",
-    undo: (status !== "undone") && (state.tidesRestored || state.tamed || !!state.combatantUuid)
+    apply: !state.applied && ((getEffectKey(state) ?? "") in effects),
+    stop: (state.reason === "repeat") && !state.stopped,
+    undo: (status !== "undone") && (!!state.applied || ((state.reason !== "repeat")
+      && (state.tidesRestored || state.tamed || !!state.combatantUuid || !!state.repeatUuid)))
   };
+}
+
+/** Does the final result of a card start a surge at each turn? "repeat" cards ignore that result. */
+export function startsRepeat(state) {
+  return (state.reason !== "repeat") && !state.repeatUuid && (getFinalOption(state)?.row === REPEAT_ROW);
+}
+
+export function isIgnored(state) {
+  return (state.reason === "repeat") && (getFinalOption(state)?.row === REPEAT_ROW);
+}
+
+/** Rounds and seconds of the minute in which a surge repeats. */
+const REPEAT_ROUNDS = 10;
+const REPEAT_SECONDS = 60;
+
+/**
+ * What to do at the start of a turn of an actor with a repeating surge.
+ * @param {object} repeat  Data of the effect
+ * @param {string|null} repeat.combatId  Combat in which it started
+ * @param {number} repeat.startRound
+ * @param {number} repeat.lastRound      Last round with a surge in that combat, or the round before the first one
+ * @param {number} repeat.startTime      World time
+ * @param {{combatId: string, round: number, worldTime: number}} now
+ * @returns {"roll"|"skip"|"end"}  "skip": this turn was handled already, e.g. the GM went back a turn
+ */
+export function getRepeatStep(repeat, now) {
+  if ( repeat.combatId !== now.combatId ) {
+    return (now.worldTime - repeat.startTime) >= REPEAT_SECONDS ? "end" : "roll";
+  }
+  if ( now.round <= repeat.lastRound ) return "skip";
+  return (now.round - repeat.startRound) >= REPEAT_ROUNDS ? "end" : "roll";
+}
+
+/** Data of a new repeating surge. On the actor's own turn, the next turn is the first with a surge. */
+export function createRepeat({ combatId = null, round = 0, isActing = false, worldTime }) {
+  return { combatId, startRound: round, lastRound: isActing ? round : round - 1, startTime: worldTime };
+}
+
+/**
+ * Find a second roll in a result: "[[/r 1d4]] …: on a 1, …; on a 2, …". Only complete lists count, everything else
+ * stays plain text.
+ * @returns {{die: number, intro: string, outcomes: string[]}|null}  `intro`: the text before the sentence with the die
+ */
+export function parseSubRoll(html) {
+  const text = html.trim().replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+  const die = /\[\[\/r(?:oll)? 1d(\d+)\]\]/.exec(text);
+  if ( !die ) return null;
+  const marks = [...text.matchAll(/\bon an? (\d+), /gi)];
+  const faces = Number(die[1]);
+  if ( (marks.length !== faces) || marks.some((m, i) => Number(m[1]) !== i + 1) || (marks[0].index < die.index) ) {
+    return null;
+  }
+  const outcomes = marks.map((m, i) => {
+    const outcome = text.slice(m.index + m[0].length, marks[i + 1]?.index).trim().replace(/[;,]$/, "");
+    return outcome.charAt(0).toUpperCase() + outcome.slice(1);
+  });
+  const sentence = text.lastIndexOf(". ", die.index);
+  return { die: faces, intro: sentence < 0 ? "" : text.slice(0, sentence + 1), outcomes };
+}
+
+/** Key of the lowest-level spell slot that isn't full, or null. */
+export function getLowestSpentSlot(spells) {
+  return Object.entries(spells ?? {})
+    .filter(([, slot]) => (slot.max > 0) && (slot.value < slot.max))
+    .sort(([, a], [, b]) => a.level - b.level)[0]?.[0] ?? null;
+}
+
+/** Duration data of an effect. "End of the next turn", set on the own turn, must not end with the current one. */
+export function getDuration(lasts, acting) {
+  switch ( lasts ) {
+    case "minute": return { value: 1, units: "minutes" };
+    case "hour": return { value: 1, units: "hours" };
+    case "startNext": return { value: null, expiry: "targetStart" };
+    case "endNext": return acting
+      ? { value: 1, units: "rounds", expiry: "turnEnd" }
+      : { value: null, expiry: "targetEnd" };
+  }
 }
 
 /** Results Tamed Surge may choose: all but the table's final row. */

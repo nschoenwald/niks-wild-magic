@@ -42,22 +42,31 @@ function getResultHTML(result) {
   return [title, result.description].filter(Boolean).join(" ");
 }
 
+/** Highest number of a row, for the Player's Handbook's table and copies of it. Null in other tables. */
+function getRow(table, result) {
+  return [table.uuid, table._stats?.compendiumSource].includes(PHB_TABLE) ? result.range[1] : null;
+}
+
 /**
  * Roll on the table once.
- * @returns {Promise<{roll: Roll|null, html: string}>}
+ * @returns {Promise<{roll: Roll|null, html: string, row: number|null}>}
  */
 export async function rollSurgeTable(table) {
   const { roll, results } = await table.roll();
-  if ( !results.length ) return { roll: null, html: game.i18n.localize("NIKS_WILD_MAGIC.Card.NoResult") };
+  if ( !results.length ) return { roll: null, html: game.i18n.localize("NIKS_WILD_MAGIC.Card.NoResult"), row: null };
 
   // Tables without replacement: mark the result as drawn, where the user may
   if ( !table.replacement && !table.pack && table.isOwner ) await table.draw({ roll, results, displayChat: false });
-  return { roll, html: (await Promise.all(results.map(toStoredHTML))).join("<br>") };
+  return {
+    roll,
+    html: (await Promise.all(results.map(toStoredHTML))).join("<br>"),
+    row: getRow(table, results[0])
+  };
 }
 
 /**
  * Let the user choose a result for Tamed Surge.
- * @returns {Promise<{html: string}|null>}
+ * @returns {Promise<{html: string, row: number|null}|null>}
  */
 export async function chooseSurgeEffect(table) {
   const results = withoutFinalRow(table.results.contents);
@@ -82,5 +91,5 @@ export async function chooseSurgeEffect(table) {
     }
   });
   const result = results[chosen];
-  return result ? { html: await toStoredHTML(result) } : null;
+  return result ? { html: await toStoredHTML(result), row: getRow(table, result) } : null;
 }
